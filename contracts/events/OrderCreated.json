@@ -16,9 +16,6 @@
     "totalAmount": {
       "type": "string"
     },
-    "currency": {
-      "type": "string"
-    },
     "occurredAt": {
       "type": "string"
     }
