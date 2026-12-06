@@ -8,6 +8,6 @@ import org.springframework.web.bind.annotation.*;
 public class Application {
   public static void main(String[] args) { SpringApplication.run(Application.class,args); }
   @GetMapping("/health") public Map<String,Object> health() { return Map.of("service","product-service","status","UP"); }
-  @GetMapping("/api/v1/product/{id}") public Map<String,Object> get(@PathVariable String id) { return Map.of("service","product-service","id",id,"status","FOUND"); }
+  @GetMapping("/api/v2/product/{id}") public Map<String,Object> get(@PathVariable String id) { return Map.of("service","product-service","id",id,"status","FOUND"); }
   @PostMapping("/api/v1/product") public Map<String,Object> create(@RequestBody Map<String,Object> payload) { return Map.of("service","product-service","accepted",true,"payload",payload); }
 }
