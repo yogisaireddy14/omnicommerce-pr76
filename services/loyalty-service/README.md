@@ -11,3 +11,6 @@ See the root README for prerequisites and run commands. This service intentional
 - API contract: `/health` and `/api/v1/loyalty`
 - Dependencies: user-service, audit-service
 - Add tests for API behavior and dependency failures before production use.
+
+## Tier rules
+Gold after 10 orders.
