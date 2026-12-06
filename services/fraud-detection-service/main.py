@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from typing import Any
 
 app = FastAPI(title="fraud-detection-service", version="1.0.0")
-SERVICE = "fraud-detection-service"
+SERVICE_NAME = "fraud-detection-service"
 
 class Command(BaseModel):
     entity_id: str
@@ -11,12 +11,12 @@ class Command(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"service": SERVICE, "status": "UP"}
+    return {"service": SERVICE_NAME, "status": "UP"}
 
 @app.get("/api/v1/fraud-detection/{entity_id}")
 def get_entity(entity_id: str):
-    return {"service": SERVICE, "id": entity_id, "status": "FOUND"}
+    return {"service": SERVICE_NAME, "id": entity_id, "status": "FOUND"}
 
 @app.post("/api/v1/fraud-detection")
 def execute(command: Command):
-    return {"service": SERVICE, "entityId": command.entity_id, "accepted": True, "result": command.payload}
+    return {"service": SERVICE_NAME, "entityId": command.entity_id, "accepted": True, "result": command.payload}
