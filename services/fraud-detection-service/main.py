@@ -9,6 +9,9 @@ class Command(BaseModel):
     entity_id: str
     payload: dict[str, Any] = {}
 
+def _normalise(score: float) -> float:
+    return max(0.0, min(1.0, score))
+
 @app.get("/health")
 def health():
     return {"service": SERVICE, "status": "UP"}
