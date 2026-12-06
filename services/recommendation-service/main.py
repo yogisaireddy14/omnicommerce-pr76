@@ -19,4 +19,6 @@ def get_entity(entity_id: str):
 
 @app.post("/api/v1/recommendation")
 def execute(command: Command):
+    if "user_id" not in command.payload:
+        raise HTTPException(status_code=400, detail="user_id missing")
     return {"service": SERVICE, "entityId": command.entity_id, "accepted": True, "result": command.payload}
