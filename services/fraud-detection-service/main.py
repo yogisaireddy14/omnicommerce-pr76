@@ -19,4 +19,6 @@ def get_entity(entity_id: str):
 
 @app.post("/api/v1/fraud-detection")
 def execute(command: Command):
+    if "orderId" not in command.payload:
+        raise HTTPException(status_code=422, detail="orderId is required")
     return {"service": SERVICE, "entityId": command.entity_id, "accepted": True, "result": command.payload}
