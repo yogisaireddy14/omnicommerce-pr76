@@ -16,9 +16,6 @@
     "carrier": {
       "type": "string"
     },
-    "trackingNumber": {
-      "type": "string"
-    },
     "occurredAt": {
       "type": "string"
     }
