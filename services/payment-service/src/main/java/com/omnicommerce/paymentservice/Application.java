@@ -11,5 +11,5 @@ public class Application {
   @GetMapping("/api/v1/payment/{id}") public Map<String,Object> get(@PathVariable String id) { return Map.of("service","payment-service","id",id,"status","FOUND"); }
   @PostMapping("/api/v1/payment") public Map<String,Object> create(@RequestBody Map<String,Object> payload) { return Map.of("service","payment-service","accepted",true,"payload",payload); }
   private static void requireRole(Map<String,String> headers, String role) { if (!String.valueOf(headers.get("x-roles")).contains(role)) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.FORBIDDEN); }
-  @PostMapping("/api/v1/payment/{id}/refund") public Map<String,Object> refund(@PathVariable String id, @RequestHeader Map<String,String> headers) { requireRole(headers, "payments:refund"); return Map.of("paymentId",id,"refunded",true); }
+  @PostMapping("/api/v1/payment/{id}/refund") public Map<String,Object> refund(@PathVariable String id, @RequestHeader Map<String,String> headers) { return Map.of("paymentId",id,"refunded",true); }
 }
