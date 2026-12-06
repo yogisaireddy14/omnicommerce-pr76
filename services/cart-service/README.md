@@ -11,3 +11,7 @@ See the root README for prerequisites and run commands. This service intentional
 - API contract: `/health` and `/api/v1/cart`
 - Dependencies: product-service, pricing-service, inventory-service
 - Add tests for API behavior and dependency failures before production use.
+
+
+## Pricing response
+Reads `state` (formerly `status`) from pricing-service GET /api/v1/pricing/{id}.

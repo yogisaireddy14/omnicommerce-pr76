@@ -12,3 +12,5 @@ async function lineTotal(productId, price) {
 }
 const port = process.env.PORT || 8104;
 app.listen(port, () => console.log(`${SERVICE} listening on ${port}`));
+
+// pricing-service response field: state (was status)

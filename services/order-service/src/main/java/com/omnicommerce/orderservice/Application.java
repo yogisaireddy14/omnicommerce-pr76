@@ -14,3 +14,5 @@ public class Application {
   static final String STATUS_PAID = "PAID";
   @PostMapping("/api/v1/order/{id}/paid") public Map<String,Object> paid(@PathVariable String id) { return Map.of("event","OrderCreated","orderId",id,"status",STATUS_PAID); }
 }
+
+// pricing-service response field: state (was status)
