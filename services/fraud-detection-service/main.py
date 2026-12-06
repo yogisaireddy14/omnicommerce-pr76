@@ -15,7 +15,7 @@ def health():
 
 @app.get("/api/v1/fraud-detection/{entity_id}")
 def get_entity(entity_id: str):
-    return {"service": SERVICE, "id": entity_id, "status": "FOUND"}
+    return {"service": SERVICE, "status": "FOUND"}
 
 @app.post("/api/v1/fraud-detection")
 def execute(command: Command):
