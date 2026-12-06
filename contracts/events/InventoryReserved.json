@@ -13,9 +13,6 @@
     "reservationId": {
       "type": "string"
     },
-    "status": {
-      "type": "string"
-    },
     "occurredAt": {
       "type": "string"
     }
