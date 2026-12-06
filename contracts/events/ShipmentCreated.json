@@ -21,6 +21,9 @@
     },
     "occurredAt": {
       "type": "string"
+    },
+    "estimatedDelivery": {
+      "type": "string"
     }
   },
   "required": [
