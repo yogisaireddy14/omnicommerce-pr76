@@ -11,3 +11,5 @@ public class Application {
   @GetMapping("/api/v1/order/{id}") public Map<String,Object> get(@PathVariable String id) { return Map.of("service","order-service","id",id,"status","FOUND"); }
   @PostMapping("/api/v1/order") public Map<String,Object> create(@RequestBody Map<String,Object> payload) { return Map.of("service","order-service","accepted",true,"payload",payload); }
 }
+
+// pricing-service response field: state (was status)
