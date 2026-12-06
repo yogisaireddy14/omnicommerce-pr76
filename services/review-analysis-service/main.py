@@ -15,7 +15,7 @@ def health():
 
 @app.get("/api/v1/review-analysis/{entity_id}")
 def get_entity(entity_id: str):
-    return {"service": SERVICE, "id": entity_id, "status": "FOUND"}
+    return {"service": SERVICE, "id": entity_id, "state": "FOUND"}
 
 @app.post("/api/v1/review-analysis")
 def execute(command: Command):
