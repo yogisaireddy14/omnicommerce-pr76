@@ -1,0 +1,14 @@
+{
+  "service": "fraud-detection-service",
+  "language": "python",
+  "domain": "intelligence",
+  "description": "Transaction risk scoring",
+  "port": 8107,
+  "dependencies": [
+    "user-service",
+    "order-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "folders": [
+    {
+      "path": "services/user-service"
+    },
+    {
+      "path": "services/product-service"
+    },
+    {
+      "path": "services/order-service"
+    },
+    {
+      "path": "services/payment-service"
+    },
+    {
+      "path": "services/inventory-service"
+    },
+    {
+      "path": "services/pricing-service"
+    },
+    {
+      "path": "services/recommendation-service"
+    },
+    {
+      "path": "services/fraud-detection-service"
+    },
+    {
+      "path": "services/demand-forecast-service"
+    },
+    {
+      "path": "services/review-analysis-service"
+    },
+    {
+      "path": "services/api-gateway"
+    },
+    {
+      "path": "services/cart-service"
+    },
+    {
+      "path": "services/notification-service"
+    },
+    {
+      "path": "services/review-service"
+    },
+    {
+      "path": "services/shipping-service"
+    },
+    {
+      "path": "services/search-service"
+    },
+    {
+      "path": "services/analytics-service"
+    },
+    {
+      "path": "services/customer-support-service"
+    },
+    {
+      "path": "services/loyalty-service"
+    },
+    {
+      "path": "services/audit-service"
+    }
+  ]
+}

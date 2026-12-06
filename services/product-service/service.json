@@ -1,0 +1,14 @@
+{
+  "service": "product-service",
+  "language": "java",
+  "domain": "catalog",
+  "description": "Product catalog and product information",
+  "port": 8114,
+  "dependencies": [
+    "search-service",
+    "recommendation-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

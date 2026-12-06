@@ -1,0 +1,22 @@
+{
+  "service": "order-service",
+  "language": "java",
+  "domain": "commerce",
+  "description": "Order creation and lifecycle",
+  "port": 8111,
+  "dependencies": [
+    "user-service",
+    "cart-service",
+    "pricing-service",
+    "inventory-service",
+    "fraud-detection-service",
+    "payment-service",
+    "shipping-service",
+    "notification-service",
+    "loyalty-service",
+    "audit-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

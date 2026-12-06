@@ -1,0 +1,10 @@
+{
+  "service": "shipping-service",
+  "database_per_service": true,
+  "engines": [
+    "postgresql"
+  ],
+  "migration_paths": [
+    "../../database/postgresql/migrations/shipping-service"
+  ]
+}

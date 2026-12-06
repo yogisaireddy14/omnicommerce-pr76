@@ -1,0 +1,14 @@
+{
+  "service": "inventory-service",
+  "language": "java",
+  "domain": "supply",
+  "description": "Stock levels and reservations",
+  "port": 8108,
+  "dependencies": [
+    "demand-forecast-service",
+    "audit-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "service": "customer-support-service",
+  "database_per_service": true,
+  "engines": [
+    "mongodb"
+  ],
+  "migration_paths": []
+}

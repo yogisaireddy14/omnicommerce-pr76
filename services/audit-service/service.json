@@ -1,0 +1,11 @@
+{
+  "service": "audit-service",
+  "language": "dotnet",
+  "domain": "operations",
+  "description": "Compliance and business audit trail",
+  "port": 8103,
+  "dependencies": [],
+  "databases": [
+    "postgresql"
+  ]
+}

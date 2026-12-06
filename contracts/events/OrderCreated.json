@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OrderCreated",
+  "type": "object",
+  "description": "OrderCreated integration event",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "orderId": {
+      "type": "string"
+    },
+    "customerId": {
+      "type": "string"
+    },
+    "totalAmount": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "occurredAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "occurredAt"
+  ]
+}

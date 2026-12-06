@@ -1,0 +1,17 @@
+{
+  "service": "analytics-service",
+  "language": "go",
+  "domain": "intelligence",
+  "description": "Business event aggregation",
+  "port": 8101,
+  "dependencies": [
+    "order-service",
+    "payment-service",
+    "inventory-service",
+    "shipping-service",
+    "loyalty-service"
+  ],
+  "databases": [
+    "clickhouse"
+  ]
+}

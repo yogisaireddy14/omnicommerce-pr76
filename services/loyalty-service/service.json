@@ -1,0 +1,14 @@
+{
+  "service": "loyalty-service",
+  "language": "dotnet",
+  "domain": "engagement",
+  "description": "Rewards and membership points",
+  "port": 8109,
+  "dependencies": [
+    "user-service",
+    "audit-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

@@ -1,0 +1,204 @@
+[
+  {
+    "name": "user-service",
+    "language": "java",
+    "domain": "identity",
+    "description": "User registration, profiles and authentication",
+    "dependencies": []
+  },
+  {
+    "name": "product-service",
+    "language": "java",
+    "domain": "catalog",
+    "description": "Product catalog and product information",
+    "dependencies": [
+      "search-service",
+      "recommendation-service"
+    ]
+  },
+  {
+    "name": "order-service",
+    "language": "java",
+    "domain": "commerce",
+    "description": "Order creation and lifecycle",
+    "dependencies": [
+      "user-service",
+      "cart-service",
+      "pricing-service",
+      "inventory-service",
+      "fraud-detection-service",
+      "payment-service",
+      "shipping-service",
+      "notification-service",
+      "loyalty-service",
+      "audit-service"
+    ]
+  },
+  {
+    "name": "payment-service",
+    "language": "java",
+    "domain": "commerce",
+    "description": "Payment authorization, capture and refunds",
+    "dependencies": [
+      "fraud-detection-service",
+      "audit-service"
+    ]
+  },
+  {
+    "name": "inventory-service",
+    "language": "java",
+    "domain": "supply",
+    "description": "Stock levels and reservations",
+    "dependencies": [
+      "demand-forecast-service",
+      "audit-service"
+    ]
+  },
+  {
+    "name": "pricing-service",
+    "language": "java",
+    "domain": "commerce",
+    "description": "Pricing, discounts and tax calculations",
+    "dependencies": []
+  },
+  {
+    "name": "recommendation-service",
+    "language": "python",
+    "domain": "intelligence",
+    "description": "Personalized product recommendations",
+    "dependencies": [
+      "product-service",
+      "review-analysis-service"
+    ]
+  },
+  {
+    "name": "fraud-detection-service",
+    "language": "python",
+    "domain": "intelligence",
+    "description": "Transaction risk scoring",
+    "dependencies": [
+      "user-service",
+      "order-service"
+    ]
+  },
+  {
+    "name": "demand-forecast-service",
+    "language": "python",
+    "domain": "intelligence",
+    "description": "Inventory demand forecasting",
+    "dependencies": [
+      "analytics-service",
+      "product-service"
+    ]
+  },
+  {
+    "name": "review-analysis-service",
+    "language": "python",
+    "domain": "intelligence",
+    "description": "Review sentiment analysis",
+    "dependencies": []
+  },
+  {
+    "name": "api-gateway",
+    "language": "node",
+    "domain": "edge",
+    "description": "External API routing and aggregation",
+    "dependencies": [
+      "user-service",
+      "product-service",
+      "cart-service",
+      "order-service",
+      "review-service"
+    ]
+  },
+  {
+    "name": "cart-service",
+    "language": "node",
+    "domain": "commerce",
+    "description": "Shopping cart management",
+    "dependencies": [
+      "product-service",
+      "pricing-service",
+      "inventory-service"
+    ]
+  },
+  {
+    "name": "notification-service",
+    "language": "node",
+    "domain": "engagement",
+    "description": "Email, SMS and push notification orchestration",
+    "dependencies": [
+      "user-service"
+    ]
+  },
+  {
+    "name": "review-service",
+    "language": "node",
+    "domain": "engagement",
+    "description": "Product reviews and ratings",
+    "dependencies": [
+      "review-analysis-service",
+      "product-service"
+    ]
+  },
+  {
+    "name": "shipping-service",
+    "language": "go",
+    "domain": "fulfillment",
+    "description": "Shipment creation and tracking",
+    "dependencies": [
+      "notification-service",
+      "audit-service"
+    ]
+  },
+  {
+    "name": "search-service",
+    "language": "go",
+    "domain": "discovery",
+    "description": "Product search and indexing",
+    "dependencies": [
+      "product-service"
+    ]
+  },
+  {
+    "name": "analytics-service",
+    "language": "go",
+    "domain": "intelligence",
+    "description": "Business event aggregation",
+    "dependencies": [
+      "order-service",
+      "payment-service",
+      "inventory-service",
+      "shipping-service",
+      "loyalty-service"
+    ]
+  },
+  {
+    "name": "customer-support-service",
+    "language": "dotnet",
+    "domain": "operations",
+    "description": "Customer support tickets",
+    "dependencies": [
+      "order-service",
+      "user-service",
+      "audit-service"
+    ]
+  },
+  {
+    "name": "loyalty-service",
+    "language": "dotnet",
+    "domain": "engagement",
+    "description": "Rewards and membership points",
+    "dependencies": [
+      "user-service",
+      "audit-service"
+    ]
+  },
+  {
+    "name": "audit-service",
+    "language": "dotnet",
+    "domain": "operations",
+    "description": "Compliance and business audit trail",
+    "dependencies": []
+  }
+]

@@ -1,0 +1,2 @@
+-- Database: loyalty-service (database-per-service)
+CREATE TABLE IF NOT EXISTS loyalty_accounts (customer_id UUID PRIMARY KEY, points_balance BIGINT NOT NULL DEFAULT 0 CHECK(points_balance >= 0)); CREATE TABLE IF NOT EXISTS loyalty_ledger (id UUID PRIMARY KEY, customer_id UUID NOT NULL, order_id UUID, points_delta BIGINT NOT NULL, reason VARCHAR(120) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now());

@@ -1,0 +1,2 @@
+-- Database: inventory-service (database-per-service)
+CREATE TABLE IF NOT EXISTS stock (product_id UUID PRIMARY KEY, available_quantity INT NOT NULL CHECK(available_quantity >= 0), reserved_quantity INT NOT NULL DEFAULT 0 CHECK(reserved_quantity >= 0), updated_at TIMESTAMPTZ NOT NULL DEFAULT now()); CREATE TABLE IF NOT EXISTS stock_reservations (id UUID PRIMARY KEY, order_id UUID NOT NULL, product_id UUID NOT NULL, quantity INT NOT NULL CHECK(quantity > 0), status VARCHAR(24) NOT NULL, expires_at TIMESTAMPTZ NOT NULL);

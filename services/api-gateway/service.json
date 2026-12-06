@@ -1,0 +1,17 @@
+{
+  "service": "api-gateway",
+  "language": "node",
+  "domain": "edge",
+  "description": "External API routing and aggregation",
+  "port": 8102,
+  "dependencies": [
+    "user-service",
+    "product-service",
+    "cart-service",
+    "order-service",
+    "review-service"
+  ],
+  "databases": [
+    "redis"
+  ]
+}

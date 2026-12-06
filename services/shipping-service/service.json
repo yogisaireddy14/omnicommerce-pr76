@@ -1,0 +1,14 @@
+{
+  "service": "shipping-service",
+  "language": "go",
+  "domain": "fulfillment",
+  "description": "Shipment creation and tracking",
+  "port": 8119,
+  "dependencies": [
+    "notification-service",
+    "audit-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

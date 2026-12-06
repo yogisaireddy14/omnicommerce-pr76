@@ -1,0 +1,2 @@
+-- Database: order-service (database-per-service)
+CREATE TABLE IF NOT EXISTS orders (id UUID PRIMARY KEY, customer_id UUID NOT NULL, status VARCHAR(32) NOT NULL, total_amount NUMERIC(12,2) NOT NULL CHECK(total_amount >= 0), currency CHAR(3) NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT now()); CREATE TABLE IF NOT EXISTS order_items (id UUID PRIMARY KEY, order_id UUID NOT NULL REFERENCES orders(id), product_id UUID NOT NULL, quantity INT NOT NULL CHECK(quantity > 0), unit_price NUMERIC(12,2) NOT NULL);

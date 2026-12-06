@@ -1,0 +1,8 @@
+{
+  "service": "analytics-service",
+  "database_per_service": true,
+  "engines": [
+    "clickhouse"
+  ],
+  "migration_paths": []
+}

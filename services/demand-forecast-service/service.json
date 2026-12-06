@@ -1,0 +1,14 @@
+{
+  "service": "demand-forecast-service",
+  "language": "python",
+  "domain": "intelligence",
+  "description": "Inventory demand forecasting",
+  "port": 8106,
+  "dependencies": [
+    "analytics-service",
+    "product-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

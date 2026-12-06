@@ -1,0 +1,14 @@
+{
+  "service": "payment-service",
+  "language": "java",
+  "domain": "commerce",
+  "description": "Payment authorization, capture and refunds",
+  "port": 8112,
+  "dependencies": [
+    "fraud-detection-service",
+    "audit-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

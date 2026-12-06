@@ -1,0 +1,14 @@
+{
+  "service": "recommendation-service",
+  "language": "python",
+  "domain": "intelligence",
+  "description": "Personalized product recommendations",
+  "port": 8115,
+  "dependencies": [
+    "product-service",
+    "review-analysis-service"
+  ],
+  "databases": [
+    "neo4j"
+  ]
+}

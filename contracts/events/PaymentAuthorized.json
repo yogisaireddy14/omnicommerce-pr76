@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PaymentAuthorized",
+  "type": "object",
+  "description": "PaymentAuthorized integration event",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "orderId": {
+      "type": "string"
+    },
+    "paymentId": {
+      "type": "string"
+    },
+    "amount": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "occurredAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "occurredAt"
+  ]
+}

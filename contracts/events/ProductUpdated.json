@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProductUpdated",
+  "type": "object",
+  "description": "ProductUpdated integration event",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "productId": {
+      "type": "string"
+    },
+    "sku": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "occurredAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "occurredAt"
+  ]
+}

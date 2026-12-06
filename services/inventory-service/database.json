@@ -1,0 +1,10 @@
+{
+  "service": "inventory-service",
+  "database_per_service": true,
+  "engines": [
+    "postgresql"
+  ],
+  "migration_paths": [
+    "../../database/postgresql/migrations/inventory-service"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "service": "search-service",
+  "language": "go",
+  "domain": "discovery",
+  "description": "Product search and indexing",
+  "port": 8118,
+  "dependencies": [
+    "product-service"
+  ],
+  "databases": [
+    "elasticsearch"
+  ]
+}

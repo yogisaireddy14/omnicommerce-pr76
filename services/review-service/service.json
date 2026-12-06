@@ -1,0 +1,14 @@
+{
+  "service": "review-service",
+  "language": "node",
+  "domain": "engagement",
+  "description": "Product reviews and ratings",
+  "port": 8117,
+  "dependencies": [
+    "review-analysis-service",
+    "product-service"
+  ],
+  "databases": [
+    "mongodb"
+  ]
+}

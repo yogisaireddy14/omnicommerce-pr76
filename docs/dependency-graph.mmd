@@ -1,0 +1,56 @@
+# System architecture
+
+```mermaid
+flowchart LR
+  api_gateway --> user_service
+  api_gateway --> product_service
+  api_gateway --> cart_service
+  api_gateway --> order_service
+  api_gateway --> review_service
+  cart_service --> product_service
+  cart_service --> pricing_service
+  cart_service --> inventory_service
+  order_service --> user_service
+  order_service --> cart_service
+  order_service --> pricing_service
+  order_service --> inventory_service
+  order_service --> fraud_detection_service
+  order_service --> payment_service
+  order_service --> shipping_service
+  order_service --> notification_service
+  order_service --> loyalty_service
+  order_service --> audit_service
+  payment_service --> fraud_detection_service
+  payment_service --> audit_service
+  product_service --> search_service
+  product_service --> recommendation_service
+  inventory_service --> demand_forecast_service
+  inventory_service --> audit_service
+  review_service --> review_analysis_service
+  review_service --> product_service
+  shipping_service --> notification_service
+  shipping_service --> audit_service
+  loyalty_service --> user_service
+  loyalty_service --> audit_service
+  customer_support_service --> order_service
+  customer_support_service --> user_service
+  customer_support_service --> audit_service
+  analytics_service --> order_service
+  analytics_service --> payment_service
+  analytics_service --> inventory_service
+  analytics_service --> shipping_service
+  analytics_service --> loyalty_service
+  notification_service --> user_service
+  recommendation_service --> product_service
+  recommendation_service --> review_analysis_service
+  demand_forecast_service --> analytics_service
+  demand_forecast_service --> product_service
+  search_service --> product_service
+  fraud_detection_service --> user_service
+  fraud_detection_service --> order_service
+```
+
+## Dependency semantics
+- Arrows represent a declared runtime or event/data dependency (caller/consumer → dependency/provider).
+- Treat the graph as an initial ground-truth map; validate and refine it as implementations gain real integrations.
+- `order-service` is the highest fan-out orchestration hotspot. `pricing-service`, `inventory-service`, and `user-service` are shared dependency hotspots.

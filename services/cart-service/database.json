@@ -1,0 +1,8 @@
+{
+  "service": "cart-service",
+  "database_per_service": true,
+  "engines": [
+    "redis"
+  ],
+  "migration_paths": []
+}

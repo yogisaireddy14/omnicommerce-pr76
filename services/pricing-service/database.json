@@ -1,0 +1,11 @@
+{
+  "service": "pricing-service",
+  "database_per_service": true,
+  "engines": [
+    "postgresql",
+    "redis"
+  ],
+  "migration_paths": [
+    "../../database/postgresql/migrations/pricing-service"
+  ]
+}

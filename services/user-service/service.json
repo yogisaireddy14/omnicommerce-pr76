@@ -1,0 +1,11 @@
+{
+  "service": "user-service",
+  "language": "java",
+  "domain": "identity",
+  "description": "User registration, profiles and authentication",
+  "port": 8120,
+  "dependencies": [],
+  "databases": [
+    "postgresql"
+  ]
+}

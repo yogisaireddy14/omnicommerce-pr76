@@ -1,0 +1,10 @@
+{
+  "service": "audit-service",
+  "database_per_service": true,
+  "engines": [
+    "postgresql"
+  ],
+  "migration_paths": [
+    "../../database/postgresql/migrations/audit-service"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "service": "notification-service",
+  "language": "node",
+  "domain": "engagement",
+  "description": "Email, SMS and push notification orchestration",
+  "port": 8110,
+  "dependencies": [
+    "user-service"
+  ],
+  "databases": [
+    "postgresql"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "service": "user-service",
+  "database_per_service": true,
+  "engines": [
+    "postgresql"
+  ],
+  "migration_paths": [
+    "../../database/postgresql/migrations/user-service"
+  ]
+}

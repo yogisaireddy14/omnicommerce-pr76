@@ -1,0 +1,11 @@
+{
+  "service": "review-analysis-service",
+  "language": "python",
+  "domain": "intelligence",
+  "description": "Review sentiment analysis",
+  "port": 8116,
+  "dependencies": [],
+  "databases": [
+    "mongodb"
+  ]
+}

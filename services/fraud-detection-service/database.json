@@ -1,0 +1,10 @@
+{
+  "service": "fraud-detection-service",
+  "database_per_service": true,
+  "engines": [
+    "postgresql"
+  ],
+  "migration_paths": [
+    "../../database/postgresql/migrations/fraud-detection-service"
+  ]
+}

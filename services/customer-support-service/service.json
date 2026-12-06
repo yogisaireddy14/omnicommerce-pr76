@@ -1,0 +1,15 @@
+{
+  "service": "customer-support-service",
+  "language": "dotnet",
+  "domain": "operations",
+  "description": "Customer support tickets",
+  "port": 8105,
+  "dependencies": [
+    "order-service",
+    "user-service",
+    "audit-service"
+  ],
+  "databases": [
+    "mongodb"
+  ]
+}

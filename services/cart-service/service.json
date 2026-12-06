@@ -1,0 +1,15 @@
+{
+  "service": "cart-service",
+  "language": "node",
+  "domain": "commerce",
+  "description": "Shopping cart management",
+  "port": 8104,
+  "dependencies": [
+    "product-service",
+    "pricing-service",
+    "inventory-service"
+  ],
+  "databases": [
+    "redis"
+  ]
+}

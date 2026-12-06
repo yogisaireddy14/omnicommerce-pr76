@@ -1,0 +1,12 @@
+{
+  "service": "pricing-service",
+  "language": "java",
+  "domain": "commerce",
+  "description": "Pricing, discounts and tax calculations",
+  "port": 8113,
+  "dependencies": [],
+  "databases": [
+    "postgresql",
+    "redis"
+  ]
+}

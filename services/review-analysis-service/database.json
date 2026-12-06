@@ -1,0 +1,8 @@
+{
+  "service": "review-analysis-service",
+  "database_per_service": true,
+  "engines": [
+    "mongodb"
+  ],
+  "migration_paths": []
+}

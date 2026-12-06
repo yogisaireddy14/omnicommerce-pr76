@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InventoryReserved",
+  "type": "object",
+  "description": "InventoryReserved integration event",
+  "properties": {
+    "eventId": {
+      "type": "string"
+    },
+    "orderId": {
+      "type": "string"
+    },
+    "reservationId": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "occurredAt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eventId",
+    "occurredAt"
+  ]
+}
