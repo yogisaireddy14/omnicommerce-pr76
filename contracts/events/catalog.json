@@ -1,0 +1,62 @@
+{
+  "description": "Declared producer and consumers of each integration event (ownership for impact analysis). Consumers must be updated or stay compatible when a schema changes.",
+  "events": {
+    "OrderCreated": {
+      "schema": "contracts/events/OrderCreated.json",
+      "producer": "order-service",
+      "consumers": [
+        "payment-service",
+        "shipping-service",
+        "notification-service",
+        "analytics-service",
+        "loyalty-service",
+        "audit-service",
+        "fraud-detection-service",
+        "customer-support-service"
+      ]
+    },
+    "PaymentAuthorized": {
+      "schema": "contracts/events/PaymentAuthorized.json",
+      "producer": "payment-service",
+      "consumers": [
+        "order-service",
+        "analytics-service",
+        "audit-service",
+        "notification-service",
+        "customer-support-service"
+      ]
+    },
+    "InventoryReserved": {
+      "schema": "contracts/events/InventoryReserved.json",
+      "producer": "inventory-service",
+      "consumers": [
+        "order-service",
+        "demand-forecast-service",
+        "analytics-service"
+      ]
+    },
+    "ProductUpdated": {
+      "schema": "contracts/events/ProductUpdated.json",
+      "producer": "product-service",
+      "consumers": [
+        "search-service",
+        "recommendation-service",
+        "inventory-service",
+        "demand-forecast-service",
+        "review-service",
+        "cart-service"
+      ]
+    },
+    "ShipmentCreated": {
+      "schema": "contracts/events/ShipmentCreated.json",
+      "producer": "shipping-service",
+      "consumers": [
+        "order-service",
+        "notification-service",
+        "analytics-service",
+        "customer-support-service",
+        "audit-service"
+      ]
+    }
+  }
+}
