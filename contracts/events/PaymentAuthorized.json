@@ -25,6 +25,7 @@
   },
   "required": [
     "eventId",
-    "occurredAt"
+    "occurredAt",
+    "amount"
   ]
 }
