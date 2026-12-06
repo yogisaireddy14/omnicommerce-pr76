@@ -13,9 +13,6 @@
     "paymentId": {
       "type": "string"
     },
-    "amount": {
-      "type": "string"
-    },
     "status": {
       "type": "string"
     },
