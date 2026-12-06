@@ -21,6 +21,9 @@
     },
     "occurredAt": {
       "type": "string"
+    },
+    "customerTier": {
+      "type": "string"
     }
   },
   "required": [
