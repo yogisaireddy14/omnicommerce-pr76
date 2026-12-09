@@ -1,4 +1,5 @@
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddHttpClient();
 var app = builder.Build();
 const string Service = "customer-support-service";
 app.MapGet("/health", () => Results.Ok(new { service = Service, status = "UP" }));
