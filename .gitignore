@@ -1,0 +1,13 @@
+# build and runtime output (never commit)
+ops/.state/
+ops/.venv/
+ops/.venv-services/
+ops/omni.env
+ops/collector/otelcol*
+!ops/collector/otelcol.yaml
+**/target/
+**/node_modules/
+**/bin/
+**/obj/
+__pycache__/
+*.pyc

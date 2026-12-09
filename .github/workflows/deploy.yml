@@ -1,0 +1,122 @@
+# OmniCommerce release pipeline
+#   push to main  ->  plan (which services changed)  ->  build + test them on GitHub's runners
+#                 ->  deploy through the deploy agent on the OmniCommerce machine (blue/green)
+#                 ->  report the deployment to ChangeRadar (linked to the merged PR)
+#                 ->  soak, ask ChangeRadar to compare before/after telemetry, roll back if it regressed
+#
+# Repository secrets:   OMNI_EDGE_URL, OMNI_DEPLOY_TOKEN, CHANGERADAR_INGEST_TOKEN
+# Repository variables: CHANGERADAR_APP_ID, SOAK_MINUTES (default 10), AUTO_ROLLBACK (default true)
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: "Commit to deploy (default: head of main)"
+        required: false
+
+concurrency:
+  group: release-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      any: ${{ steps.plan.outputs.any }}
+      sha: ${{ steps.sha.outputs.sha }}
+      pr: ${{ steps.pr.outputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: sha
+        run: echo "sha=${{ inputs.sha || github.sha }}" >> "$GITHUB_OUTPUT"
+      - id: plan
+        run: python3 ops/ci/cd.py plan "${{ github.event.before }}" "${{ steps.sha.outputs.sha }}"
+      - id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pr=$(gh api "repos/${{ github.repository }}/commits/${{ steps.sha.outputs.sha }}/pulls" --jq '.[0].number' 2>/dev/null || true)
+          echo "pr=${pr}" >> "$GITHUB_OUTPUT"
+          echo "Merged PR: ${pr:-none}"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.any == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    name: build ${{ matrix.service }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - if: matrix.language == 'java'
+        uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17", cache: maven }
+      - if: matrix.language == 'java'
+        run: mvn -B -q verify
+      - if: matrix.language == 'go'
+        uses: actions/setup-go@v5
+        with: { go-version: "1.22" }
+      - if: matrix.language == 'go'
+        run: go mod tidy && go vet ./... && go build ./...
+      - if: matrix.language == 'dotnet'
+        uses: actions/setup-dotnet@v4
+        with: { dotnet-version: "8.0.x" }
+      - if: matrix.language == 'dotnet'
+        run: dotnet build -c Release --nologo
+      - if: matrix.language == 'node'
+        uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - if: matrix.language == 'node'
+        run: npm install --no-audit --no-fund && node --check server.js
+      - if: matrix.language == 'python'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - if: matrix.language == 'python'
+        run: pip install -q -r requirements.txt && python -c "import main; print('imports ok')"
+
+  release:
+    needs: [plan, build]
+    # also runs when only non-service files changed (build skipped): the agent then deploys nothing
+    if: always() && needs.plan.result == 'success' && (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      OMNI_EDGE_URL: ${{ secrets.OMNI_EDGE_URL }}
+      OMNI_DEPLOY_TOKEN: ${{ secrets.OMNI_DEPLOY_TOKEN }}
+      CHANGERADAR_INGEST_TOKEN: ${{ secrets.CHANGERADAR_INGEST_TOKEN }}
+      CHANGERADAR_APP_ID: ${{ vars.CHANGERADAR_APP_ID }}
+      SOAK_MINUTES: ${{ vars.SOAK_MINUTES || '10' }}
+      AUTO_ROLLBACK: ${{ vars.AUTO_ROLLBACK || 'true' }}
+      PR_NUMBER: ${{ needs.plan.outputs.pr }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - name: Deploy
+        id: deploy
+        run: python3 ops/ci/cd.py deploy "${{ needs.plan.outputs.sha }}"
+      - name: Soak (${{ env.SOAK_MINUTES }} min of live traffic)
+        if: steps.deploy.outputs.services != '[]' && steps.deploy.outputs.deployment_id != ''
+        run: sleep $(( SOAK_MINUTES * 60 ))
+      - name: ChangeRadar verdict (rolls back on regression)
+        if: steps.deploy.outputs.services != '[]' && steps.deploy.outputs.deployment_id != ''
+        env:
+          DEPLOYMENT_ID: ${{ steps.deploy.outputs.deployment_id }}
+          PREVIOUS_SHA: ${{ steps.deploy.outputs.previous_sha }}
+        run: python3 ops/ci/cd.py verify
