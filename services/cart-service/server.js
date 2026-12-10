@@ -3,7 +3,7 @@ const app = express();
 app.use(express.json());
 const SERVICE = 'cart-service';
 app.get('/health', (_req, res) => res.json({ service: SERVICE, status: 'UP' }));
-app.get('/api/v1/cart/:id', (req, res) => res.json({ service: SERVICE, id: req.params.id, status: 'FOUND' }));
+app.get('/api/v1/cart/:id', (req, res) => res.json({ service: SERVICE, id: req.params.id, state: 'FOUND' }));
 app.post('/api/v1/cart', (req, res) => res.status(202).json({ service: SERVICE, accepted: true, payload: req.body }));
 // Line total from the pricing-service quote: amountMinor is paise, the cart shows rupees.
 async function lineTotal(productId, price) {
