@@ -11,3 +11,5 @@ See the root README for prerequisites and run commands. This service intentional
 - API contract: `/health` and `/api/v1/recommendation`
 - Dependencies: product-service, review-analysis-service
 - Add tests for API behavior and dependency failures before production use.
+
+GET now returns `reason`.
