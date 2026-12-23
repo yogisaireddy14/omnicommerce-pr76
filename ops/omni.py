@@ -65,6 +65,9 @@ def load_env():
                 os.environ.setdefault(k.strip(), v.strip())
     os.environ.setdefault("CHANGERADAR_URL", "http://127.0.0.1:8000")
     os.environ.setdefault("OMNI_ENV", "production")
+    os.environ.setdefault("DEPLOYMENT_ENVIRONMENT", os.environ["OMNI_ENV"])
+    os.environ.setdefault("TELEMETRY_NAMESPACE", "omnicommerce")
+    os.environ.setdefault("OMNI_TELEMETRY_BACKEND", "changeradar")
 
 
 def say(msg: str):
@@ -239,7 +242,9 @@ def start_instance(name: str, meta: dict, built: dict, port: int, version: str) 
 
 
 def start_sidecar(name: str, meta: dict, upstream: int, version: str, st: dict) -> int:
-    env = {"OMNI_ADMIN_TOKEN": st["admin_token"], "OTEL_EXPORTER_OTLP_ENDPOINT": f"http://127.0.0.1:{COLLECTOR_PORT}"}
+    endpoint = os.environ.get("OMNI_TELEMETRY_ENDPOINT", f"http://127.0.0.1:{COLLECTOR_PORT}")
+    env = {"OMNI_ADMIN_TOKEN": st["admin_token"], "OTEL_EXPORTER_OTLP_ENDPOINT": endpoint,
+           "OMNI_TELEMETRY_ENDPOINT": endpoint}
     pid = spawn([VPY, HERE / "sidecar" / "sidecar.py", "--service", name, "--port", meta["port"], "--upstream", upstream,
                  "--version", version, "--root", ROOT], ROOT, LOGS / f"{name}.sidecar.log", env)
     return pid
@@ -253,7 +258,30 @@ def sidecar_reload(meta: dict, upstream: int, version: str, st: dict) -> bool:
 
 # ---------------------------------------------------------------- collector
 def start_collector(st: dict):
+    backend = os.environ.get("OMNI_TELEMETRY_BACKEND", "changeradar")
+    if backend not in ("changeradar", "grafana_cloud"):
+        raise RuntimeError("OMNI_TELEMETRY_BACKEND must be changeradar or grafana_cloud.")
     if alive(st.get("collector_pid")):
+        if st.get("telemetry_backend", "changeradar") != backend:
+            raise RuntimeError("The running collector uses another telemetry backend; stop it before switching.")
+        return
+    if backend == "grafana_cloud":
+        found = os.environ.get("OTELCOL_CONTRIB_PATH") or tool("otelcol-contrib") or next(
+            (str(p) for p in (HERE / "collector").glob("otelcol-contrib*") if p.suffix in ("", ".exe")), None)
+        if not found:
+            raise RuntimeError("Grafana Cloud requires otelcol-contrib. Install it or set OTELCOL_CONTRIB_PATH; the direct ChangeRadar bridge is not used.")
+        for variable in ("GRAFANA_CLOUD_OTLP_ENDPOINT", "GRAFANA_OTLP_INSTANCE_ID", "GRAFANA_OTLP_TOKEN"):
+            if not os.environ.get(variable):
+                raise RuntimeError(f"Set {variable} in ops/omni.env for Grafana Cloud.")
+        cfg = HERE / "collector" / "grafana-cloud.yaml"
+        LOGS.mkdir(parents=True, exist_ok=True)
+        with open(LOGS / "collector.log", "ab") as log:
+            checked = subprocess.run([str(found), "validate", f"--config={cfg}"], cwd=HERE / "collector", stdout=log, stderr=subprocess.STDOUT)
+        if checked.returncode:
+            raise RuntimeError("Grafana collector configuration failed validation; see ops/.state/logs/collector.log.")
+        st["collector_pid"] = spawn([found, f"--config={cfg}"], HERE / "collector", LOGS / "collector.log")
+        st["collector"], st["telemetry_backend"] = str(found), backend
+        say("Grafana Cloud collector started; sidecars export through the local receiver")
         return
     cfg = HERE / "collector" / "otelcol.yaml"
     for exe in ("otelcol-contrib", "otelcol"):
