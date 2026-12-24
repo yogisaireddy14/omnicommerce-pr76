@@ -1,0 +1,64 @@
+# OmniCommerce -> Grafana Cloud. Run via ops/omni.py with OMNI_TELEMETRY_BACKEND=grafana_cloud.
+# Credentials must be exported in the collector process environment.
+extensions:
+  basicauth/grafana:
+    client_auth:
+      username: ${env:GRAFANA_OTLP_INSTANCE_ID}
+      password: ${env:GRAFANA_OTLP_TOKEN}
+  file_storage:
+    directory: ../.state/grafana-otel-queue
+    create_directory: true
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 127.0.0.1:4317
+      http:
+        endpoint: 127.0.0.1:4318
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  resource/application:
+    attributes:
+      - key: service.namespace
+        value: ${env:TELEMETRY_NAMESPACE}
+        action: upsert
+      - key: deployment.environment.name
+        value: ${env:DEPLOYMENT_ENVIRONMENT}
+        action: upsert
+  transform/metric_labels:
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(attributes["service.namespace"], resource.attributes["service.namespace"])
+          - set(attributes["service.name"], resource.attributes["service.name"])
+          - set(attributes["deployment.environment.name"], resource.attributes["deployment.environment.name"])
+  batch:
+    timeout: 5s
+exporters:
+  otlphttp/grafana:
+    endpoint: ${env:GRAFANA_CLOUD_OTLP_ENDPOINT}
+    auth:
+      authenticator: basicauth/grafana
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 0s
+    sending_queue:
+      enabled: true
+      storage: file_storage
+service:
+  extensions: [basicauth/grafana, file_storage]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/application, batch]
+      exporters: [otlphttp/grafana]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/application, batch]
+      exporters: [otlphttp/grafana]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource/application, transform/metric_labels, batch]
+      exporters: [otlphttp/grafana]

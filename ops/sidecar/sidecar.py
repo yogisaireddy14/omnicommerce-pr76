@@ -36,6 +36,10 @@ from aiohttp import ClientSession, ClientTimeout, web
 from opentelemetry import propagate
 from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
+from opentelemetry.metrics import Observation
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from opentelemetry.sdk._logs import LoggerProvider, LoggingHandler
 from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
 from opentelemetry.sdk.resources import Resource
@@ -73,12 +77,14 @@ class Sidecar:
         self.loaded_at = time.time()
 
     def _setup_otel(self):
-        attrs = {"service.name": self.service, "service.namespace": "omnicommerce", "service.version": self.version,
-                 "deployment.environment": os.environ.get("OMNI_ENV", "production")}
+        environment = os.environ.get("DEPLOYMENT_ENVIRONMENT") or os.environ.get("OMNI_ENV", "production")
+        attrs = {"service.name": self.service, "service.namespace": os.environ.get("TELEMETRY_NAMESPACE", "omnicommerce"),
+                 "service.version": self.version, "deployment.environment": environment,
+                 "deployment.environment.name": environment}
         if os.environ.get("CHANGERADAR_APP_ID"):
             attrs["changeradar.application_id"] = os.environ["CHANGERADAR_APP_ID"]
         self.resource = Resource.create(attrs)
-        endpoint = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:4318").rstrip("/")
+        endpoint = (os.environ.get("OMNI_TELEMETRY_ENDPOINT") or os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT") or "http://127.0.0.1:4318").rstrip("/")
         provider = TracerProvider(resource=self.resource)
         provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{endpoint}/v1/traces"), schedule_delay_millis=2000, max_export_batch_size=400))
         self.provider = provider
@@ -93,6 +99,14 @@ class Sidecar:
             self.log.removeHandler(h)
         self.log.addHandler(LoggingHandler(level=logging.WARNING, logger_provider=logs))
         self.log.addHandler(logging.StreamHandler(sys.stdout))
+        reader = PeriodicExportingMetricReader(OTLPMetricExporter(endpoint=f"{endpoint}/v1/metrics"),
+                    export_interval_millis=max(5, int(os.environ.get("OMNI_METRIC_EXPORT_SECONDS", "30"))) * 1000)
+        self.metrics = MeterProvider(resource=self.resource, metric_readers=[reader])
+        meter = self.metrics.get_meter("omnicommerce.sidecar", self.version)
+        self.request_count = meter.create_counter("http.server.requests", unit="{request}", description="Requests handled by the service sidecar")
+        self.request_duration = meter.create_histogram("http.server.request.duration", unit="s", description="Time spent handling a request in the sidecar")
+        meter.create_observable_counter("omni.sidecar.cpu.time", callbacks=[lambda options: [Observation(time.process_time())]],
+                                        unit="s", description="Measured CPU time of this sidecar process, not the application process")
 
     # ---------- helpers ----------
     @staticmethod
@@ -192,6 +206,7 @@ class Sidecar:
         raw = await request.read()
         ctx = propagate.extract(request.headers)
         route = self.route(request.path)
+        started = time.perf_counter()
         with self.tracer.start_as_current_span(f"{request.method} {route}", context=ctx, kind=SpanKind.SERVER) as span:
             span.set_attribute("http.request.method", request.method)
             span.set_attribute("http.route", route)
@@ -200,6 +215,9 @@ class Sidecar:
             span.set_attribute("http.response.status_code", status)
             if status >= 500:
                 span.set_status(Status(StatusCode.ERROR))
+        metric_attrs = {"http.request.method": request.method, "http.route": route, "http.response.status_code": status}
+        self.request_count.add(1, metric_attrs)
+        self.request_duration.record(time.perf_counter() - started, metric_attrs)
         return web.Response(status=status, body=payload, content_type=(ctype or "application/json").split(";")[0])
 
     async def dispatch(self, request: web.Request, raw: bytes, span):
@@ -269,7 +287,7 @@ class Sidecar:
             self.upstream = int(data["upstream"])
             if data.get("version") and data["version"] != self.version:
                 self.version = data["version"]
-                old = (self.provider, self.logs)
+                old = (self.provider, self.logs, self.metrics)
                 self._setup_otel()
                 for p in old:
                     p.shutdown()  # new service.version on the spans from now on
