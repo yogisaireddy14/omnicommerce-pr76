@@ -54,8 +54,13 @@ async def receive(request):
                              json=body, headers={"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}) as r:
             if r.status >= 300:
                 print(f"ChangeRadar refused {kind}: {r.status} {(await r.text())[:300]}", flush=True)
+                # Never acknowledge data that ChangeRadar rejected.  Retryable
+                # failures must be visible to the upstream OTLP exporter.
+                status = 503 if r.status == 429 or r.status >= 500 else 400
+                return web.Response(status=status, body=b"", content_type="application/x-protobuf")
     except Exception as exc:
         print(f"ChangeRadar unreachable for {kind}: {type(exc).__name__}", flush=True)
+        return web.Response(status=503, body=b"", content_type="application/x-protobuf")
     return web.Response(status=200, body=b"", content_type="application/x-protobuf")
 
 
