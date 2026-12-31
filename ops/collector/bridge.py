@@ -26,9 +26,11 @@ if env.exists():
 CR = os.environ.get("CHANGERADAR_URL", "http://127.0.0.1:8000").rstrip("/")
 APP = os.environ.get("CHANGERADAR_APP_ID", "")
 TOKEN = os.environ.get("CHANGERADAR_INGEST_TOKEN", "")
+BACKEND = os.environ.get("OMNI_TELEMETRY_BACKEND", "changeradar")
 KINDS = {"traces": ExportTraceServiceRequest, "logs": ExportLogsServiceRequest, "metrics": ExportMetricsServiceRequest}
 IDS = ("traceId", "spanId", "parentSpanId")
 http: ClientSession | None = None
+cosmos_container = None
 
 
 def hex_ids(node):
@@ -49,6 +51,17 @@ async def receive(request):
     msg = KINDS[kind]()
     msg.ParseFromString(await request.read())
     body = hex_ids(MessageToDict(msg, use_integers_for_enums=True))
+    if BACKEND == "cosmos":
+        from cosmos_sink import store
+        try:
+            await asyncio.to_thread(store, cosmos_container, kind, APP, body)
+        except ValueError as exc:
+            print(f"Cosmos rejected {kind}: {exc}", flush=True)
+            return web.Response(status=413, body=b"", content_type="application/x-protobuf")
+        except Exception as exc:
+            print(f"Cosmos write failed for {kind}: {type(exc).__name__}", flush=True)
+            return web.Response(status=503, body=b"", content_type="application/x-protobuf")
+        return web.Response(status=200, body=b"", content_type="application/x-protobuf")
     try:
         async with http.post(f"{CR}/api/v1/operations/otlp/v1/{kind}", params={"application_id": APP} if APP else None,
                              json=body, headers={"Authorization": f"Bearer {TOKEN}"} if TOKEN else {}) as r:
@@ -60,15 +73,29 @@ async def receive(request):
 
 
 async def main():
-    global http
+    global http, cosmos_container
+    if BACKEND == "cosmos":
+        from azure.cosmos import CosmosClient
+        from azure.identity import ManagedIdentityCredential
+
+        endpoint = os.environ.get("COSMOS_ENDPOINT", "")
+        database = os.environ.get("COSMOS_DATABASE", "")
+        container = os.environ.get("COSMOS_CONTAINER", "")
+        if not endpoint.startswith("https://") or not all((database, container, APP)):
+            raise RuntimeError("Cosmos requires an HTTPS COSMOS_ENDPOINT, COSMOS_DATABASE, COSMOS_CONTAINER, and CHANGERADAR_APP_ID")
+        client_id = os.environ.get("AZURE_CLIENT_ID") or None
+        credential = ManagedIdentityCredential(client_id=client_id)
+        client = CosmosClient(endpoint, credential=credential)
+        cosmos_container = client.get_database_client(database).get_container_client(container)
+        await asyncio.to_thread(cosmos_container.read)
     http = ClientSession(timeout=ClientTimeout(total=20))
     app = web.Application(client_max_size=16 * 1024 * 1024)
     app.router.add_post("/v1/{kind:traces|logs|metrics}", receive)
     runner = web.AppRunner(app, access_log=None)
     await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", 4318).start()
-    print(f"OTLP bridge on 127.0.0.1:4318 -> {CR} (app {APP or 'from resource attribute'})", flush=True)
-    if not TOKEN:
+    print(f"OTLP bridge on 127.0.0.1:4318 -> {BACKEND} (app {APP or 'from resource attribute'})", flush=True)
+    if BACKEND == "changeradar" and not TOKEN:
         print("WARNING CHANGERADAR_INGEST_TOKEN is not set: ChangeRadar will reject the data", flush=True)
     await asyncio.Event().wait()
 

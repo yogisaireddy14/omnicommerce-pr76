@@ -259,8 +259,8 @@ def sidecar_reload(meta: dict, upstream: int, version: str, st: dict) -> bool:
 # ---------------------------------------------------------------- collector
 def start_collector(st: dict):
     backend = os.environ.get("OMNI_TELEMETRY_BACKEND", "changeradar")
-    if backend not in ("changeradar", "grafana_cloud"):
-        raise RuntimeError("OMNI_TELEMETRY_BACKEND must be changeradar or grafana_cloud.")
+    if backend not in ("changeradar", "grafana_cloud", "cosmos"):
+        raise RuntimeError("OMNI_TELEMETRY_BACKEND must be changeradar, grafana_cloud, or cosmos.")
     if alive(st.get("collector_pid")):
         if st.get("telemetry_backend", "changeradar") != backend:
             raise RuntimeError("The running collector uses another telemetry backend; stop it before switching.")
@@ -282,6 +282,14 @@ def start_collector(st: dict):
         st["collector_pid"] = spawn([found, f"--config={cfg}"], HERE / "collector", LOGS / "collector.log")
         st["collector"], st["telemetry_backend"] = str(found), backend
         say("Grafana Cloud collector started; sidecars export through the local receiver")
+        return
+    if backend == "cosmos":
+        for variable in ("COSMOS_ENDPOINT", "COSMOS_DATABASE", "COSMOS_CONTAINER", "CHANGERADAR_APP_ID"):
+            if not os.environ.get(variable):
+                raise RuntimeError(f"Set {variable} in ops/omni.env for Cosmos telemetry.")
+        st["collector_pid"] = spawn([VPY, HERE / "collector" / "bridge.py"], HERE / "collector", LOGS / "collector.log")
+        st["collector"], st["telemetry_backend"] = "bridge.py (Cosmos)", backend
+        say("Cosmos telemetry bridge starting; check collector.log for connection errors")
         return
     cfg = HERE / "collector" / "otelcol.yaml"
     for exe in ("otelcol-contrib", "otelcol"):
