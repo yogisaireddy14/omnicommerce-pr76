@@ -56,6 +56,18 @@ cd C:\omni\omnicommerce
 
 ## 4. Configure and start
 
+For the optional Cosmos bridge, install the updated `ops/requirements.txt` into `ops/.venv`, then set
+`OMNI_TELEMETRY_BACKEND=cosmos`, `COSMOS_ENDPOINT`, `COSMOS_DATABASE`, `COSMOS_CONTAINER`, and
+`CHANGERADAR_APP_ID` in `ops/omni.env`. The VM's managed identity needs Cosmos data-plane write and
+container metadata permissions; set `AZURE_CLIENT_ID` only for a user-assigned identity. Restart the
+collector to load the new configuration. Do not start it until the ChangeRadar reader is ready.
+
+This bridge uses content-addressed OTLP requests so retries after partial writes do not create duplicates.
+Identical requests are indistinguishable from retries and collapse into one. Individual OTLP records too
+large for a Cosmos item are rejected. The upstream sidecars and bridge do not provide a durable local queue;
+telemetry can be lost during a long outage. Cosmos retains the configured data for seven days, and reader
+outages longer than that can cause loss. This bridge requires an end-to-end test before production use.
+
 Create `ops\omni.env` (git-ignored; never commit it):
 
 ```
